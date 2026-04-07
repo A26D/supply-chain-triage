@@ -1,0 +1,119 @@
+name: supply-chain-triage
+version: 1.0.0
+description: |
+  Supply chain disruption triage environment. An AI agent monitors a live supplier network,
+  detects bottlenecks or failures, and must re-route orders, notify stakeholders, and 
+  estimate delay impact under time pressure.
+
+author: Your Name
+license: MIT
+
+# OpenEnv specification
+spec_version: 1.0.0
+
+# Environment endpoints
+endpoints:
+  reset:
+    path: /reset
+    method: POST
+    request_schema: ResetRequest
+    response_schema: ResetResponse
+  
+  step:
+    path: /step
+    method: POST
+    request_schema: StepRequest
+    response_schema: StepResponse
+  
+  state:
+    path: /state
+    method: POST
+    request_schema: StateRequest
+    response_schema: StateResponse
+
+# Action space definition
+action_space:
+  type: structured
+  schema:
+    action_type:
+      type: string
+      enum:
+        - check_node
+        - check_edge
+        - report_disruption
+        - reroute_order
+        - notify_stakeholder
+        - predict_delay
+        - escalate
+        - prioritize_order
+        - accept_delay
+        - rebalance_inventory
+    node_id:
+      type: string
+      optional: true
+    edge_id:
+      type: string
+      optional: true
+    disruption_type:
+      type: string
+      optional: true
+    disruption_severity:
+      type: float
+      optional: true
+    order_id:
+      type: string
+      optional: true
+    new_path:
+      type: array
+      items: string
+      optional: true
+    predicted_delay_hours:
+      type: integer
+      optional: true
+    stakeholder_type:
+      type: string
+      optional: true
+
+# Observation space definition
+observation_space:
+  type: structured
+  schema:
+    task_id: string
+    difficulty: string
+    time_step: integer
+    time_remaining_hours: integer
+    total_nodes: integer
+    total_edges: integer
+    active_orders: integer
+    disrupted_nodes: array
+    current_reward: float
+    orders_delivered_on_time: integer
+    orders_delayed: integer
+    cost_increase_percentage: float
+
+# Available tasks
+tasks:
+  - id: disruption_detection
+    difficulty: easy
+    max_steps: 30
+    description: Identify the disrupted node in the graph
+    
+  - id: order_rerouting
+    difficulty: medium
+    max_steps: 50
+    description: Re-route orders with minimum cost delta
+    
+  - id: cascade_impact
+    difficulty: hard
+    max_steps: 100
+    description: Cascade impact across dependent orders
+
+# Docker configuration
+docker:
+  image: supply-chain-triage:latest
+  port: 8000
+
+# Minimum compute requirements
+compute:
+  vcpu: 2
+  memory_gb: 8

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supply Chain Triage - Leaderboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+        }
+        .leaderboard {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .header {
+            display: grid;
+            grid-template-columns: 80px 2fr 1.5fr 1fr 1fr 1fr 1fr;
+            background: #0f3460;
+            padding: 15px;
+            font-weight: bold;
+            border-bottom: 2px solid #e94560;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 80px 2fr 1.5fr 1fr 1fr 1fr 1fr;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: background 0.3s;
+        }
+        .row:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .rank-1 { background: linear-gradient(90deg, #ffd70020, transparent); border-left: 4px solid #ffd700; }
+        .rank-2 { background: linear-gradient(90deg, #c0c0c020, transparent); border-left: 4px solid #c0c0c0; }
+        .rank-3 { background: linear-gradient(90deg, #cd7f3220, transparent); border-left: 4px solid #cd7f32; }
+        .score {
+            font-weight: bold;
+        }
+        .score-good { color: #00ff88; }
+        .score-bad { color: #ff4444; }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #ff6b6b;
+        }
+        .refresh {
+            background: #0f3460;
+            margin-right: 10px;
+        }
+        .auto-refresh {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .competition-active {
+            animation: pulse 2s infinite;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 Supply Chain Triage</h1>
+        <div class="subtitle">Multi-Agent Competition Leaderboard</div>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button class="refresh" onclick="loadLeaderboard()">🔄 Refresh</button>
+            <button onclick="startCompetition()">🚀 Start Competition</button>
+        </div>
+        
+        <div class="leaderboard">
+            <div class="header">
+                <div>Rank</div>
+                <div>Agent Name</div>
+                <div>Team</div>
+                <div>Total</div>
+                <div>Easy</div>
+                <div>Medium</div>
+                <div>Hard</div>
+            </div>
+            <div id="leaderboard-body">
+                <div class="row" style="justify-content: center; text-align: center;">
+                    <div colspan="7">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auto-refresh">
+            Auto-refreshes every 5 seconds | Competition Status: <span id="competition-status">Inactive</span>
+        </div>
+    </div>
+
+    <script>
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch('http://localhost:8002/leaderboard');
+                const data = await response.json();
+                
+                const body = document.getElementById('leaderboard-body');
+                body.innerHTML = '';
+                
+                if (data.leaderboard.length === 0) {
+                    body.innerHTML = '<div class="row"><div colspan="7" style="text-align: center;">No agents registered yet. Start a competition!</div></div>';
+                    return;
+                }
+                
+                data.leaderboard.forEach(entry => {
+                    const row = document.createElement('div');
+                    row.className = `row rank-${entry.rank}`;
+                    
+                    const rankClass = entry.rank === 1 ? '🏆 ' : entry.rank === 2 ? '🥈 ' : entry.rank === 3 ? '🥉 ' : '';
+                    
+                    row.innerHTML = `
+                        <div><strong>${rankClass}${entry.rank}</strong></div>
+                        <div><strong>${entry.agent_name}</strong></div>
+                        <div>${entry.team || '—'}</div>
+                        <div class="score ${entry.total_score > 0.7 ? 'score-good' : entry.total_score < 0.3 ? 'score-bad' : ''}">${(entry.total_score * 100).toFixed(1)}%</div>
+                        <div>${(entry.easy_avg * 100).toFixed(1)}%</div>
+                        <div>${(entry.medium_avg * 100).toFixed(1)}%</div>
+                        <div>${(entry.hard_avg * 100).toFixed(1)}%</div>
+                    `;
+                    body.appendChild(row);
+                });
+                
+                const statusSpan = document.getElementById('competition-status');
+                if (data.competition_active) {
+                    statusSpan.innerHTML = '<span class="competition-active">🟢 ACTIVE</span>';
+                } else {
+                    statusSpan.innerHTML = '🔴 Inactive';
+                }
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+            }
+        }
+        
+        async function startCompetition() {
+            try {
+                const response = await fetch('http://localhost:8002/competition/start', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                alert(`Competition started! ${data.agents} agents registered.`);
+                loadLeaderboard();
+            } catch (error) {
+                alert('Error starting competition. Make sure server is running.');
+            }
+        }
+        
+        // Auto-refresh every 5 seconds
+        loadLeaderboard();
+        setInterval(loadLeaderboard, 5000);
+    </script>
+</body>
+</html>

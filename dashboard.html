@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Chain AI - Live Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --darker: #020617;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header h1 i { font-size: 2.2rem; }
+
+        .status-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Controls */
+        .controls {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        select, button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        select:hover, button:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+        }
+
+        button.primary:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        }
+
+        button.success {
+            background: var(--success);
+            border: none;
+            color: white;
+        }
+
+        button.warning {
+            background: var(--warning);
+            border: none;
+            color: white;
+        }
+
+        button.danger {
+            background: var(--danger);
+            border: none;
+            color: white;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+        }
+
+        .card.full { grid-column: 1 / -1; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value.good { color: var(--success); }
+        .metric-value.warning { color: var(--warning); }
+        .metric-value.bad { color: var(--danger); }
+
+        .metric-change {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Network Visualization */
+        .network-container {
+            min-height: 400px;
+            position: relative;
+            background: radial-gradient(circle at center, var(--dark) 0%, var(--darker) 100%);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .network-svg { width: 100%; height: 100%; }
+
+        /* Orders List */
+        .orders-list {
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .order-card {
+            background: var(--dark);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            transition: all 0.3s;
+        }
+
+        .order-card:hover {
+            background: var(--darker);
+            transform: translateX(4px);
+        }
+
+        .order-card.delayed { border-left-color: var(--danger); }
+        .order-card.rerouted { border-left-color: var(--warning); }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .order-id { font-weight: 600; color: var(--primary); }
+        .order-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: var(--success); color: white; }
+        .status-delayed { background: var(--danger); color: white; }
+        .status-rerouted { background: var(--warning); color: white; }
+        .status-delivered { background: var(--primary); color: white; }
+
+        .order-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .order-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            max-height: 300px;
+            overflow-y: auto;
+            background: var(--darker);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+
+        .log-entry:last-child { border-bottom: none; }
+
+        .log-time { color: var(--text-muted); min-width: 70px; }
+        .log-message { flex: 1; }
+
+        .log-entry.good .log-message { color: var(--success); }
+        .log-entry.warning .log-message { color: var(--warning); }
+        .log-entry.error .log-message { color: var(--danger); }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+
+        /* AI Suggestion Box */
+        .ai-suggestion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            border-left: 4px solid #fbbf24;
+        }
+
+        .ai-suggestion h4 {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ai-suggestion p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .controls { flex-direction: column; }
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-network-wired"></i> Supply Chain AI</h1>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span id="connection-status">Connecting...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <select id="taskSelect">
+            <option value="disruption_detection">🟢 Easy - Detect Disruption</option>
+            <option value="order_rerouting">🟡 Medium - Re-route Orders</option>
+            <option value="cascade_impact">🔴 Hard - Cascade Impact</option>
+        </select>
+        <button class="primary" onclick="resetEnv()"><i class="fas fa-sync-alt"></i> Reset</button>
+        <button class="success" onclick="stepAI()"><i class="fas fa-play"></i> AI Action</button>
+        <button class="warning" onclick="runAuto()"><i class="fas fa-forward"></i> Auto-Run</button>
+        <button class="danger" onclick="stopAuto()"><i class="fas fa-stop"></i> Stop</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-grid">
+        <!-- Performance Metrics -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-line"></i> Performance Metrics</div>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-trophy"></i> Score</div>
+                    <div class="metric-value" id="score">-</div>
+                    <div class="metric-change">AI Performance</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-dollar-sign"></i> Original Cost</div>
+                    <div class="metric-value" id="originalCost">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-money-bill-wave"></i> Current Cost</div>
+                    <div class="metric-value" id="currentCost">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-arrow-up"></i> Cost Increase</div>
+                    <div class="metric-value" id="costIncrease">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-clock"></i> SLA Compliance</div>
+                    <div class="metric-value" id="slaCompliance">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label"><i class="fas fa-exclamation-triangle"></i> Disruptions</div>
+                    <div class="metric-value" id="disruptionsFound">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Chart -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-bar"></i> Performance Over Time</div>
+            </div>
+            <div class="chart-container">
+                <canvas id="scoreChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Network Visualization -->
+        <div class="card full">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-project-diagram"></i> Supply Chain Network</div>
+            </div>
+            <div class="network-container" id="network">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Orders -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-box"></i> Active Orders</div>
+            </div>
+            <div class="orders-list" id="ordersList">
+                <p style="color: var(--text-muted); text-align: center;">No orders loaded</p>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-history"></i> Activity Log</div>
+            </div>
+            <div class="activity-log" id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let envId = null;
+        let autoInterval = null;
+        let currentObservation = null;
+        let actionHistory = [];
+        let scoreHistory = [];
+        let scoreChart = null;
+
+        // Initialize Chart
+        function initChart() {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            scoreChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Score',
+                        data: [],
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#6366f1',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: '#334155' }
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: '#334155' },
+                            beginAtZero: true,
+                            max: 1
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Reset Environment
+        async function resetEnv() {
+            stopAuto();
+            actionHistory = [];
+            scoreHistory = [];
+
+            const task = document.getElementById('taskSelect').value;
+            const response = await fetch('http://localhost:8002/reset', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    task_id: task,
+                    difficulty: task === 'disruption_detection' ? 'easy' : task === 'order_rerouting' ? 'medium' : 'hard',
+                    seed: 42
+                })
+            });
+            const data = await response.json();
+            envId = data.env_id;
+            currentObservation = data.observation;
+            updateDisplay();
+            addLog('Environment reset!', 'good');
+
+            // Reset chart
+            if (scoreChart) {
+                scoreChart.data.labels = [];
+                scoreChart.data.datasets[0].data = [];
+                scoreChart.update();
+            }
+        }
+
+        // AI Step
+        async function stepAI() {
+            if (!envId) { await resetEnv(); }
+
+            let action = getSmartAction();
+            if (!action) {
+                addLog('No more useful actions. Simulation complete.', 'good');
+                stopAuto();
+                return;
+            }
+
+            const response = await fetch('http://localhost:8002/step', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({env_id: envId, action: action})
+            });
+            const data = await response.json();
+            currentObservation = data.observation;
+            actionHistory.push(action);
+            scoreHistory.push({ step: currentObservation.time_step, score: currentObservation.current_reward });
+
+            updateDisplay();
+            updateChart();
+            addLog(`[${currentObservation.time_step}] ${action.action_type} | Reward: ${data.reward.toFixed(3)} | Score: ${currentObservation.current_reward.toFixed(3)}`);
+
+            if (data.done) {
+                addLog(`EPISODE COMPLETE! Final Score: ${(currentObservation.current_reward * 100).toFixed(1)}%`, 'good');
+                stopAuto();
+            }
+        }
+
+        // Smart AI Logic
+        function getSmartAction() {
+            const step = currentObservation.time_step;
+            const disruptions = currentObservation.disrupted_nodes || [];
+            const orders = currentObservation.orders || {};
+
+            // Phase 1: Investigate
+            if (step < 5 && disruptions.length === 0) {
+                const nodesToCheck = ['Factory1', 'Warehouse1', 'Supplier1'];
+                const checked = actionHistory.filter(a => a.node_id).map(a => a.node_id);
+                const next = nodesToCheck.find(n => !checked.includes(n));
+                if (next) return {action_type: 'check_node', node_id: next};
+            }
+
+            // Phase 2: Report disruptions
+            if (disruptions.length > 0 && !actionHistory.some(a => a.action_type === 'report_disruption')) {
+                return {action_type: 'report_disruption', node_id: disruptions[0], disruption_type: 'shutdown'};
+            }
+
+            // Phase 3: Reroute orders
+            const reroutedOrders = actionHistory.filter(a => a.action_type === 'reroute_order').map(a => a.order_id);
+            for (const [orderId, order] of Object.entries(orders)) {
+                if (!reroutedOrders.includes(orderId)) {
+                    const path = order.current_path || [];
+                    const isDisrupted = path.some(node => disruptions.includes(node));
+                    if (isDisrupted) {
+                        const altPath = getAlternativePath(order.from_node, order.to_node, disruptions);
+                        if (altPath) {
+                            return {action_type: 'reroute_order', order_id: orderId, new_path: altPath};
+                        }
+                    }
+                }
+            }
+
+            // Phase 4: Notify stakeholders
+            if (!actionHistory.some(a => a.action_type === 'notify_stakeholder')) {
+                return {action_type: 'notify_stakeholder', stakeholder_type: 'logistics_coordinator', message: 'Disruption detected, rerouting orders'};
+            }
+
+            // Phase 5: Predict delays
+            if (currentObservation.task_id === 'cascade_impact' && !actionHistory.some(a => a.action_type === 'predict_delay')) {
+                const firstOrder = Object.keys(orders)[0];
+                if (firstOrder) {
+                    return {action_type: 'predict_delay', order_id: firstOrder, predicted_delay_hours: 24};
+                }
+            }
+
+            return null;
+        }
+
+        function getAlternativePath(fromNode, toNode, avoidNodes) {
+            const paths = {
+                'Supplier1→Warehouse1': ['Supplier1', 'Factory2', 'Warehouse2', 'Warehouse1'],
+                'Supplier1→Store1': ['Supplier1', 'Factory2', 'Warehouse2', 'Store1'],
+                'Supplier1→Store2': ['Supplier1', 'Factory2', 'Warehouse2', 'Store2'],
+            };
+            const key = `${fromNode}→${toNode}`;
+            return paths[key] || null;
+        }
+
+        // Auto-Run
+        function runAuto() {
+            if (autoInterval) clearInterval(autoInterval);
+            autoInterval = setInterval(stepAI, 800);
+            addLog('Auto-run started', 'good');
+        }
+
+        function stopAuto() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                addLog('Auto-run stopped', 'warning');
+            }
+        }
+
+        // Update Display
+        function updateDisplay() {
+            if (!currentObservation) return;
+
+            // Update metrics
+            const score = currentObservation.current_reward || 0;
+            document.getElementById('score').textContent = `${(score * 100).toFixed(1)}%`;
+            document.getElementById('score').className = `metric-value ${score > 0.7 ? 'good' : score > 0.4 ? 'warning' : 'bad'}`;
+
+            const costIncrease = currentObservation.cost_increase_percentage || 0;
+            document.getElementById('costIncrease').textContent = `${costIncrease.toFixed(1)}%`;
+            document.getElementById('costIncrease').className = `metric-value ${costIncrease < 10 ? 'good' : costIncrease < 25 ? 'warning' : 'bad'}`;
+
+            const delayed = currentObservation.orders_delayed || 0;
+            const active = currentObservation.active_orders || 0;
+            document.getElementById('slaCompliance').textContent = `${active - delayed}/${active}`;
+            document.getElementById('slaCompliance').className = `metric-value ${delayed === 0 ? 'good' : 'bad'}`;
+
+            const disruptionsFound = (currentObservation.disrupted_nodes || []).length;
+            document.getElementById('disruptionsFound').textContent = disruptionsFound;
+
+            // Update orders list
+            const orders = currentObservation.orders || {};
+            let ordersHtml = '';
+            for (const [orderId, order] of Object.entries(orders)) {
+                const status = order.status || 'unknown';
+                const deadline = order.remaining_deadline_hours || 0;
+                const cssClass = status === 'delayed' ? 'delayed' : status === 'rerouted' ? 'rerouted' : '';
+                const statusClass = status === 'delayed' ? 'status-delayed' : status === 'rerouted' ? 'status-rerouted' : status === 'delivered' ? 'status-delivered' : 'status-active';
+
+                ordersHtml += `
+                    <div class="order-card ${cssClass}">
+                        <div class="order-header">
+                            <span class="order-id">${orderId}</span>
+                            <span class="order-status ${statusClass}">${status}</span>
+                        </div>
+                        <div class="order-details">
+                            <span><i class="fas fa-box"></i> ${order.quantity} units</span>
+                            <span><i class="fas fa-clock"></i> ${deadline}h left</span>
+                            <span><i class="fas fa-route"></i> ${order.current_path?.length || 0} stops</span>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('ordersList').innerHTML = ordersHtml || '<p style="color: var(--text-muted); text-align: center;">No orders</p>';
+
+            // Draw network
+            drawNetwork();
+        }
+
+        // Draw Network
+        function drawNetwork() {
+            const nodes = currentObservation.nodes || {};
+            const disruptions = currentObservation.disrupted_nodes || [];
+
+            let svgContent = '<svg class="network-svg" viewBox="0 0 800 400">';
+
+            // Draw edges
+            const nodeList = Object.keys(nodes);
+            svgContent += '<defs>';
+            svgContent += '<marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">';
+            svgContent += '<polygon points="0 0, 10 3.5, 0 7" fill="#6366f1" />';
+            svgContent += '</marker>';
+            svgContent += '</defs>';
+
+            for (let i = 0; i < nodeList.length - 1; i++) {
+                const x1 = (i / (nodeList.length - 1)) * 700 + 50;
+                const y1 = 200;
+                const x2 = ((i + 1) / (nodeList.length - 1)) * 700 + 50;
+                const y2 = 200;
+
+                svgContent += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6366f1" stroke-width="2" marker-end="url(#arrowhead)" opacity="0.5" />`;
+            }
+
+            // Draw nodes
+            for (let i = 0; i < nodeList.length; i++) {
+                const id = nodeList[i];
+                const node = nodes[id];
+                const isDisrupted = disruptions.includes(id);
+                const x = (i / (nodeList.length - 1)) * 700 + 50;
+                const y = 200;
+                const color = isDisrupted ? '#ef4444' : '#10b981';
+                const nodeNumber = i + 1;
+
+                svgContent += `<circle cx="${x}" cy="${y}" r="40" fill="${color}" opacity="0.2" />`;
+                svgContent += `<circle cx="${x}" cy="${y}" r="35" fill="${color}" />`;
+                svgContent += `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="white" font-size="11" font-weight="bold">${node.name}</text>`;
+                svgContent += `<text x="${x}" y="${y + 60}" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="bold">${nodeNumber}</text>`;
+
+                if (isDisrupted) {
+                    svgContent += `<text x="${x + 25}" y="${y - 25}" fill="#ef4444" font-size="20">⚠️</text>`;
+                }
+            }
+
+            svgContent += '</svg>';
+            document.getElementById('network').innerHTML = svgContent;
+        }
+
+        // Update Chart
+        function updateChart() {
+            if (!scoreChart) return;
+
+            scoreChart.data.labels = scoreHistory.map(h => `Step ${h.step}`);
+            scoreChart.data.datasets[0].data = scoreHistory.map(h => h.score);
+            scoreChart.update();
+        }
+
+        // Update AI Insights
+        function updateAIInsights() {
+            const insights = [];
+            const score = currentObservation.current_reward || 0;
+
+            if (score > 0.7) {
+                insights.push({ icon: '🎯', text: 'Excellent performance! AI is handling disruptions optimally.' });
+            } else if (score > 0.4) {
+                insights.push({ icon: '⚠️', text: 'Moderate performance. Consider alternative routes for delayed orders.' });
+            } else {
+                insights.push({ icon: '🔴', text: 'Performance below target. Immediate action recommended.' });
+            }
+
+            const disruptions = (currentObservation.disrupted_nodes || []).length;
+            if (disruptions > 0) {
+                insights.push({ icon: '🔥', text: `${disruptions} disruption(s) detected. Rerouting affected orders...` });
+            }
+
+            const delayed = currentObservation.orders_delayed || 0;
+            if (delayed > 0) {
+                insights.push({ icon: '⏰', text: `${delayed} order(s) delayed. Consider expedited shipping.` });
+            }
+
+            let html = '';
+            insights.forEach(insight => {
+                html += `<div class="ai-suggestion">
+                    <h4>${insight.icon} Insight</h4>
+                    <p>${insight.text}</p>
+                </div>`;
+            });
+
+            document.getElementById('aiInsights').innerHTML = html || '<p style="color: var(--text-muted); text-align: center;">Run simulation to get insights</p>';
+        }
+
+        // Activity Log
+        function addLog(msg, type = '') {
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `
+                <div class="log-entry ${type}">
+                    <span class="log-time">${time}</span>
+                    <span class="log-message">${msg}</span>
+                </div>
+            `;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            document.getElementById('connection-status').textContent = 'Connected';
+            addLog('System initialized. Ready to start.', 'good');
+            resetEnv();
+        });
+    </script>
+</body>
+</html>
