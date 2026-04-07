@@ -211,7 +211,7 @@ docker run -p 8002:8002 supply-chain-ai
 
 ## 🤝 Team
 
-- **Your Name** - [GitHub](https://github.com/yourusername) | [LinkedIn](https://linkedin.com/in/yourusername)
+- **Team donuts** - [GitHub](https://github.com/yourusername) | [LinkedIn](https://linkedin.com/in/yourusername)
 
 ---
 
@@ -223,14 +223,8 @@ MIT License - See LICENSE file for details
 
 ## 🙏 Acknowledgments
 
-- Built for [Hackathon Name] 2026
+- Built for Scalar hackathon 2026
 - Inspired by real-world supply chain challenges
 - Powered by FastAPI and modern web technologies
-
----
-
-## 📞 Contact
-
-For questions or collaborations: your.email@example.com
 
 **⭐ Star this repo if you found it helpful!**
