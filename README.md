@@ -8,7 +8,7 @@
 
 ---
 
-## 🎯 The Problem
+## The Problem
 
 Supply chain disruptions cost businesses **$184B annually**. When a supplier fails, a port closes, or logistics break down:
 - ❌ Orders get delayed or lost
@@ -24,15 +24,15 @@ Supply chain disruptions cost businesses **$184B annually**. When a supplier fai
 
 An **AI-powered command center** that:
 
-1. **🔍 Detects Disruptions** in real-time across your supply chain network
-2. **🤖 AI Copilot** analyzes the situation and recommends optimal actions
-3. **🔄 Auto-Reroutes** orders around bottlenecks with minimal cost impact
-4. **📊 Predicts Cascade Effects** before they happen
-5. **💬 Notifies Stakeholders** automatically with mitigation plans
+1. **Detects Disruptions** in real-time across your supply chain network
+2. **AI Copilot** analyzes the situation and recommends optimal actions
+3. **Auto-Reroutes** orders around bottlenecks with minimal cost impact
+4. **Predicts Cascade Effects** before they happen
+
 
 ---
 
-## 🎮 Live Demo
+## Live Demo
 
 ### **Try it now:**
 ```
@@ -48,7 +48,7 @@ http://localhost:8002
 
 ---
 
-## 🏆 Hackathon Features
+## Features
 
 ### **Why This Wins:**
 
@@ -88,7 +88,7 @@ supply-chain-triage/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### **Prerequisites**
 ```bash
@@ -127,7 +127,7 @@ Open your browser to: **http://localhost:8002**
 
 ---
 
-## 🎓 How It Works
+## How It Works
 
 ### **Supply Chain Network:**
 ```
@@ -145,7 +145,7 @@ Suppliers → Manufacturers → Warehouses → Retailers
 
 ---
 
-## 🏅 Scoring System
+## Scoring System
 
 ### **Easy Mode - Disruption Detection**
 - ✅ Accuracy (60%)
@@ -166,7 +166,7 @@ Suppliers → Manufacturers → Warehouses → Retailers
 
 ---
 
-## 🌐 Deploy to Production
+## Deploy to Production
 
 ### **Hugging Face Spaces**
 ```bash
